@@ -2,15 +2,19 @@
 // Simula o Supabase com stubs mínimos de auth/storage/roles e roda os arquivos de supabase/migrations/.
 // Uso: npm run test:db
 import { PGlite } from '@electric-sql/pglite'
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 
-const db = new PGlite()
+const db = new PGlite({ extensions: { pgcrypto } })
 
 await db.exec(`
   create role anon nologin; create role authenticated nologin;
   create schema auth;
-  create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}');
+  create schema extensions; create extension pgcrypto with schema extensions;
+  create table auth.users (id uuid primary key default gen_random_uuid(), instance_id uuid, aud text, role text, email text, encrypted_password text,
+    email_confirmed_at timestamptz, raw_app_meta_data jsonb default '{}', raw_user_meta_data jsonb default '{}', created_at timestamptz, updated_at timestamptz);
+  create table auth.identities (id uuid primary key, user_id uuid, provider_id text, provider text, identity_data jsonb, last_sign_in_at timestamptz, created_at timestamptz, updated_at timestamptz);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create schema storage;
   create table storage.buckets (id text primary key, name text, public boolean, file_size_limit int, allowed_mime_types text[]);
@@ -405,6 +409,43 @@ ok('clientes: estatísticas', (await as(A, () => q('select * from customer_stats
 ok(
   'produtos sem giro executa',
   Array.isArray(await as(A, () => q('select * from products_without_turnover($1, 60)', [orgA]))),
+)
+
+// ---------- seed ----------
+console.log('\nSeed de desenvolvimento')
+try {
+  await db.exec(readFileSync('supabase/seed.sql', 'utf8'))
+} catch (e) {
+  console.error('✗ seed.sql:', e.message)
+  process.exit(1)
+}
+const cnt = async (t) =>
+  (
+    await q(
+      `select count(*)::int n from ${t} where org_id = (select id from organizations where name = 'Mercearia Exemplo')`,
+    )
+  )[0].n
+eq(
+  'seed cria 12 produtos, 5 clientes e 16 pedidos',
+  [await cnt('products'), await cnt('customers'), await cnt('orders')],
+  [12, 5, 16],
+)
+ok(
+  'seed tem pedidos em todos os status',
+  (await q(`select count(distinct status)::int n from orders`))[0].n === 6,
+)
+eq(
+  'invariante global: saldo de todo produto = soma das movimentações',
+  (
+    await q(
+      `select count(*)::int n from products p where p.stock <> coalesce((select sum(quantity) from stock_movements m where m.product_id = p.id), 0)`,
+    )
+  )[0].n,
+  0,
+)
+ok(
+  'seed gera alertas de estoque baixo',
+  (await q(`select count(*)::int n from products where min_stock > 0 and stock < min_stock`))[0].n >= 2,
 )
 
 console.log(`\n✅ ${passed} verificações passaram`)

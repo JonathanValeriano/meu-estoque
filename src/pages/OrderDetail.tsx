@@ -105,41 +105,40 @@ export default function OrderDetail() {
         <div className="space-y-4">
           <Card data-no-print={undefined}>
             <CardContent>
-              <ol className="flex items-center" aria-label="Progresso do pedido">
+              <ol className="grid grid-cols-5" aria-label="Progresso do pedido">
                 {STATUS_FLOW.map((s, i) => {
                   const done = reached >= i
                   return (
-                    <li key={s} className="flex flex-1 items-center last:flex-none">
-                      <div className="flex flex-col items-center gap-1.5">
-                        <motion.span
-                          layout
-                          animate={{ scale: reached === i ? 1.12 : 1 }}
-                          className={cn(
-                            'grid size-8 place-items-center rounded-full border-2 text-xs font-bold',
-                            done
-                              ? 'border-transparent bg-primary text-primary-foreground dark:bg-accent dark:text-accent-foreground'
-                              : 'text-muted-foreground',
-                          )}
-                        >
-                          {done && reached > i ? <Check className="size-4" strokeWidth={3} /> : i + 1}
-                        </motion.span>
-                        <span
-                          className={cn(
-                            'hidden text-[11px] font-semibold sm:block',
-                            done ? 'text-foreground' : 'text-muted-foreground',
-                          )}
-                        >
-                          {STATUS_LABEL[s]}
-                        </span>
-                      </div>
+                    <li key={s} className="relative flex flex-col items-center gap-1.5 text-center">
                       {i < STATUS_FLOW.length - 1 && (
                         <span
+                          aria-hidden
                           className={cn(
-                            'mx-1 mb-5 h-0.5 flex-1 rounded sm:mb-6',
+                            'absolute left-1/2 top-4 h-0.5 w-full -translate-y-1/2 rounded',
                             reached > i ? 'bg-primary dark:bg-accent' : 'bg-border',
                           )}
                         />
                       )}
+                      <motion.span
+                        layout
+                        animate={{ scale: reached === i ? 1.12 : 1 }}
+                        className={cn(
+                          'relative z-10 grid size-8 place-items-center rounded-full border-2 bg-card text-xs font-bold',
+                          done
+                            ? 'border-transparent bg-primary text-primary-foreground dark:bg-accent dark:text-accent-foreground'
+                            : 'text-muted-foreground',
+                        )}
+                      >
+                        {done && reached > i ? <Check className="size-4" strokeWidth={3} /> : i + 1}
+                      </motion.span>
+                      <span
+                        className={cn(
+                          'hidden px-0.5 text-[11px] font-semibold leading-tight sm:block',
+                          done ? 'text-foreground' : 'text-muted-foreground',
+                        )}
+                      >
+                        {STATUS_LABEL[s]}
+                      </span>
                     </li>
                   )
                 })}

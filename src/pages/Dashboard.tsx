@@ -18,7 +18,7 @@ import { AlertTriangle, Clock, PackageX } from 'lucide-react'
 import { useOrg } from '@/features/auth/AuthProvider'
 import { useDashboard } from '@/lib/queries'
 import { pctChange, STATUS_LABEL } from '@/lib/business'
-import { formatMoney, formatNumber, formatShortDay } from '@/lib/format'
+import { formatMoney, formatMoneyRound, formatNumber, formatShortDay } from '@/lib/format'
 import type { OrderStatus } from '@/lib/types'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -87,8 +87,8 @@ export default function Dashboard() {
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-            <div className="col-span-2 lg:col-span-2">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+            <div className="col-span-2 lg:col-span-3 xl:col-span-2">
               <Kpi
                 tone="hero"
                 label={`Faturamento · ${days}d`}
@@ -120,13 +120,13 @@ export default function Dashboard() {
             />
             <Kpi
               label="Valor em estoque"
-              value={formatMoney(data.stock_value, org.currency)}
+              value={formatMoneyRound(data.stock_value, org.currency)}
               hint="a preço de custo"
             />
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-3">
-            <Card className="lg:col-span-2">
+          <div className="grid gap-4 xl:grid-cols-3">
+            <Card className="xl:col-span-2">
               <CardHeader>
                 <CardTitle>Faturamento e pedidos por dia</CardTitle>
               </CardHeader>
@@ -232,7 +232,7 @@ export default function Dashboard() {
             </Card>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid gap-4 xl:grid-cols-3">
             <Card>
               <CardHeader>
                 <CardTitle>Top produtos</CardTitle>

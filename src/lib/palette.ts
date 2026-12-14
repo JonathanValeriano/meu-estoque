@@ -141,7 +141,7 @@ export function semanticTokens(p: Palette, mode: 'light' | 'dark'): Record<strin
       card: white,
       'card-foreground': dark[950],
       muted: light[50],
-      'muted-foreground': dark[600],
+      'muted-foreground': hslToHex(p.hue, 30, 35), // azul acinzentado: legível (AA) e menos saturado que a escala
       border: light[200],
       input: light[300],
       primary: p.primary,

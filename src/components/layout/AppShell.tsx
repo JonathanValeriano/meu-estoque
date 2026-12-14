@@ -105,7 +105,9 @@ export function AppShell() {
               animate={{ scale: 1, opacity: 1, y: compact ? 8 : 0 }}
               exit={{ scale: 0.6, opacity: 0 }}
               className="fixed right-4 z-40 lg:hidden"
-              style={{ bottom: 'calc(5.75rem + var(--safe-bottom))' }}
+              style={{
+                bottom: `calc(${pathname === '/pedidos' ? '9.5rem' : '5.75rem'} + var(--safe-bottom))`,
+              }}
             >
               <Link
                 to="/pedidos/novo"

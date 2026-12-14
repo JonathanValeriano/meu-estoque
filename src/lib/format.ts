@@ -59,3 +59,7 @@ export function parseDecimal(input: string | number): number {
   const normalized = s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s
   return Number(normalized)
 }
+
+/** Valor em reais sem centavos (KPIs compactos). */
+export const formatMoneyRound = (value: number | null | undefined, currency = 'BRL') =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency, maximumFractionDigits: 0 }).format(value ?? 0)

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ChevronLeft, Menu } from 'lucide-react'
 import { useDrawer } from '@/lib/drawer'
+import { SyncIndicator } from './SyncIndicator'
 import { AnimatePresence, motion } from 'framer-motion'
 import { cn } from '@/lib/utils'
 
@@ -77,7 +78,10 @@ export function PageHeader({
             </motion.h2>
           )}
         </AnimatePresence>
-        <div className="ml-auto flex items-center gap-1">{collapsed && actions}</div>
+        <div className="ml-auto flex items-center gap-1">
+          {collapsed && actions}
+          <SyncIndicator />
+        </div>
       </div>
       <div className="h-[calc(3.5rem+var(--safe-top))] lg:hidden" aria-hidden />
 

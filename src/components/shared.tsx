@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Area, AreaChart, ResponsiveContainer } from 'recharts'
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
@@ -31,6 +31,7 @@ export function Kpi({
   to?: () => void
 }) {
   const up = (delta ?? 0) >= 0
+  const gid = `sp${useId().replace(/:/g, '')}`
   const Wrapper = to ? 'button' : 'div'
   return (
     <Wrapper
@@ -53,7 +54,12 @@ export function Kpi({
       </p>
       <div className="flex items-end justify-between gap-2">
         <div>
-          <p className="tnum text-[1.75rem] font-extrabold leading-none tracking-tight sm:text-3xl">
+          <p
+            className={cn(
+              'tnum whitespace-nowrap font-extrabold leading-none tracking-tight',
+              tone === 'hero' ? 'text-[1.9rem] sm:text-3xl' : 'text-[1.35rem] sm:text-3xl',
+            )}
+          >
             {value}
           </p>
           <div className="mt-2 flex h-5 items-center gap-1.5 text-xs font-semibold">
@@ -93,7 +99,7 @@ export function Kpi({
                 margin={{ top: 4, bottom: 0, left: 0, right: 0 }}
               >
                 <defs>
-                  <linearGradient id={`sp-${label}`} x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
                     <stop
                       offset="0%"
                       stopColor={tone === 'hero' ? 'var(--accent)' : 'var(--primary)'}
@@ -111,7 +117,7 @@ export function Kpi({
                   dataKey="v"
                   stroke={tone === 'hero' ? 'var(--accent)' : 'var(--primary)'}
                   strokeWidth={2}
-                  fill={`url(#sp-${label})`}
+                  fill={`url(#${gid})`}
                   isAnimationActive={false}
                 />
               </AreaChart>
