@@ -30,7 +30,10 @@ export function EmptyState({
 export function ErrorState({ error, onRetry }: { error?: unknown; onRetry?: () => void }) {
   const msg = error instanceof Error ? error.message : typeof error === 'string' ? error : 'Algo deu errado.'
   return (
-    <div role="alert" className="flex flex-col items-center gap-3 rounded-lg border border-destructive/30 bg-destructive-soft px-6 py-10 text-center">
+    <div
+      role="alert"
+      className="flex flex-col items-center gap-3 rounded-lg border border-destructive/30 bg-destructive-soft px-6 py-10 text-center"
+    >
       <AlertTriangle className="size-6 text-destructive" aria-hidden />
       <div className="space-y-1">
         <p className="font-semibold text-destructive">Não foi possível carregar</p>

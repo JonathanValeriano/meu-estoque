@@ -75,7 +75,9 @@ export function Sheet({
               <div className="min-w-0">
                 <Dialog.Title className="text-lg font-bold tracking-tight">{title}</Dialog.Title>
                 {description ? (
-                  <Dialog.Description className="mt-0.5 text-sm text-muted-foreground">{description}</Dialog.Description>
+                  <Dialog.Description className="mt-0.5 text-sm text-muted-foreground">
+                    {description}
+                  </Dialog.Description>
                 ) : (
                   <Dialog.Description className="sr-only">{title}</Dialog.Description>
                 )}

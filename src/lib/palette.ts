@@ -66,10 +66,7 @@ function hexToHsl(hex: string): [number, number, number] {
   const d = max - min
   if (d === 0) return [0, 0, l * 100]
   const s = d / (1 - Math.abs(2 * l - 1))
-  let h = 0
-  if (max === r) h = mod((g - b) / d, 6)
-  else if (max === g) h = (b - r) / d + 2
-  else h = (r - g) / d + 4
+  const h = max === r ? mod((g - b) / d, 6) : max === g ? (b - r) / d + 2 : (r - g) / d + 4
   return [h * 60, s * 100, l * 100]
 }
 
@@ -197,7 +194,11 @@ export function semanticTokens(p: Palette, mode: 'light' | 'dark'): Record<strin
   }
 }
 
-export function applyPalette(hue: number, mode: 'light' | 'dark', root: HTMLElement = document.documentElement) {
+export function applyPalette(
+  hue: number,
+  mode: 'light' | 'dark',
+  root: HTMLElement = document.documentElement,
+) {
   const p = generatePalette(hue)
   const vars: Record<string, string> = {
     '--brand-primary': p.primary,

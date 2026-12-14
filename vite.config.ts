@@ -42,12 +42,19 @@ export default defineConfig({
             // Leitura offline básica: respostas GET do PostgREST ficam em cache (rede primeiro).
             urlPattern: ({ url }) => url.pathname.startsWith('/rest/v1/'),
             handler: 'NetworkFirst',
-            options: { cacheName: 'supabase-rest', networkTimeoutSeconds: 4, expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 7 } },
+            options: {
+              cacheName: 'supabase-rest',
+              networkTimeoutSeconds: 4,
+              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 7 },
+            },
           },
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/storage/v1/object/public/'),
             handler: 'CacheFirst',
-            options: { cacheName: 'supabase-images', expiration: { maxEntries: 150, maxAgeSeconds: 60 * 60 * 24 * 30 } },
+            options: {
+              cacheName: 'supabase-images',
+              expiration: { maxEntries: 150, maxAgeSeconds: 60 * 60 * 24 * 30 },
+            },
           },
         ],
       },

@@ -1,7 +1,8 @@
 import { contrast, generatePalette, hexToRgb, readableOn, semanticTokens } from './palette'
 
 /** As cores do briefing são aproximadas (≈): aceita até 14 níveis por canal. */
-const near = (a: string, b: string, tol = 14) => hexToRgb(a).every((v, i) => Math.abs(v - hexToRgb(b)[i]) <= tol)
+const near = (a: string, b: string, tol = 14) =>
+  hexToRgb(a).every((v, i) => Math.abs(v - hexToRgb(b)[i]) <= tol)
 
 describe('generatePalette (regra dos 30 segundos)', () => {
   const p = generatePalette(220)

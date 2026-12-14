@@ -13,9 +13,14 @@ export const formatNumber = (v: number | null | undefined, digits = 0) =>
   new Intl.NumberFormat('pt-BR', { maximumFractionDigits: digits }).format(v ?? 0)
 
 export const formatPercent = (v: number) =>
-  new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(v)
+  new Intl.NumberFormat('pt-BR', {
+    style: 'percent',
+    maximumFractionDigits: 1,
+    signDisplay: 'exceptZero',
+  }).format(v)
 
-const toDate = (d: string | Date) => (typeof d === 'string' && d.length === 10 ? new Date(`${d}T12:00:00`) : new Date(d))
+const toDate = (d: string | Date) =>
+  typeof d === 'string' && d.length === 10 ? new Date(`${d}T12:00:00`) : new Date(d)
 
 export const formatDate = (d: string | Date | null | undefined) =>
   d ? new Intl.DateTimeFormat('pt-BR').format(toDate(d)) : '—'
