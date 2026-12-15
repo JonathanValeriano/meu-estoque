@@ -87,6 +87,10 @@ create policy order_items_select  on public.order_items  for select to authentic
 create policy order_events_select on public.order_events for select to authenticated using (public.is_member(org_id));
 
 -- privilégios de tabela: nada para anon; authenticated só o que as policies permitem
+-- Concessão explícita (não depende da opção "Grant API access to new tables automatically" do painel).
+-- A segurança real vem das policies RLS acima; aqui só liberamos o acesso à API para usuários logados.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
 revoke all on all tables in schema public from anon;
 revoke insert, update, delete on public.orders, public.order_items, public.order_events from authenticated;
 grant delete on public.orders to authenticated;
