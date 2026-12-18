@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { Copy, Download, Share, Trash2 } from 'lucide-react'
+import { Copy, Download, Pencil, Share, Trash2 } from 'lucide-react'
 import { useAuth, useOrg } from '@/features/auth/AuthProvider'
 import { useNewOrg } from '@/lib/drawer'
 import { useSwitchOrg } from '@/components/layout/OrgSwitcher'
@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, Input, Select } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
+import { Sheet } from '@/components/ui/sheet'
 import { Chip } from '@/components/shared'
 
 const HUES: [string, number][] = [
@@ -39,6 +40,7 @@ export default function Settings() {
   const ui = useUi()
   const inst = useInstall()
   const [name, setName] = useState(org.name)
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const [minStock, setMinStock] = useState(String(org.default_min_stock))
   const [currency, setCurrency] = useState(org.currency)
   const { data: cats = [] } = useCategories(orgId)
@@ -64,6 +66,20 @@ export default function Settings() {
     onSuccess: async () => {
       await refresh()
       toast.success('Configuração salva')
+    },
+    onError: fail,
+  })
+  const renameOrg = useMutation({
+    mutationFn: async ({ id, newName }: { id: string; newName: string }) => {
+      const { error } = await supabase.from('organizations').update({ name: newName }).eq('id', id)
+      if (error) throw error
+      return { id, newName }
+    },
+    onSuccess: async ({ id, newName }) => {
+      await refresh()
+      if (id === orgId) setName(newName)
+      setRenaming(null)
+      toast.success('Nome da empresa atualizado')
     },
     onError: fail,
   })
@@ -154,6 +170,45 @@ export default function Settings() {
 
   return (
     <>
+      <Sheet
+        open={!!renaming}
+        onOpenChange={(o) => !o && setRenaming(null)}
+        title="Renomear empresa"
+        description="O novo nome aparece para toda a equipe."
+        footer={
+          <Button
+            form="rename-org"
+            type="submit"
+            size="lg"
+            className="w-full"
+            loading={renameOrg.isPending}
+            disabled={!renaming || renaming.name.trim().length < 2}
+          >
+            Salvar nome
+          </Button>
+        }
+      >
+        <form
+          id="rename-org"
+          className="pt-1"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (renaming && renaming.name.trim().length >= 2)
+              renameOrg.mutate({ id: renaming.id, newName: renaming.name.trim() })
+          }}
+        >
+          <Field label="Nome da empresa" htmlFor="rn-name">
+            <Input
+              id="rn-name"
+              value={renaming?.name ?? ''}
+              onChange={(e) => setRenaming((r) => (r ? { ...r, name: e.target.value } : r))}
+              maxLength={80}
+              autoFocus
+              autoComplete="off"
+            />
+          </Field>
+        </form>
+      </Sheet>
       <PageHeader title="Configurações" subtitle={`Seu papel: ${ROLE_LABEL[role]}`} />
       <div className="grid gap-4 pb-32 lg:grid-cols-2">
         <Card className="lg:col-span-2">
@@ -165,26 +220,39 @@ export default function Settings() {
           </CardHeader>
           <CardContent>
             <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-              {memberships.map((m) => (
-                <li key={m.org_id}>
-                  <button
-                    onClick={() => switchOrg(m.org_id)}
-                    aria-current={m.org_id === orgId}
-                    className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left ${m.org_id === orgId ? 'border-primary bg-muted' : 'hover:bg-muted'}`}
-                  >
-                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary font-extrabold text-primary-foreground dark:bg-accent dark:text-accent-foreground">
-                      {m.organizations.name.slice(0, 1).toUpperCase()}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{m.organizations.name}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {ROLE_LABEL[m.role]}
-                        {m.org_id === orgId && ' · em uso'}
+              {memberships.map((m) => {
+                const canRename = m.role === 'owner' || m.role === 'admin'
+                return (
+                  <li key={m.org_id} className="relative">
+                    <button
+                      onClick={() => switchOrg(m.org_id)}
+                      aria-current={m.org_id === orgId}
+                      className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left ${canRename ? 'pr-14' : ''} ${m.org_id === orgId ? 'border-primary bg-muted' : 'hover:bg-muted'}`}
+                    >
+                      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary font-extrabold text-primary-foreground dark:bg-accent dark:text-accent-foreground">
+                        {m.organizations.name.slice(0, 1).toUpperCase()}
                       </span>
-                    </span>
-                  </button>
-                </li>
-              ))}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">{m.organizations.name}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {ROLE_LABEL[m.role]}
+                          {m.org_id === orgId && ' · em uso'}
+                        </span>
+                      </span>
+                    </button>
+                    {canRename && (
+                      <button
+                        type="button"
+                        onClick={() => setRenaming({ id: m.org_id, name: m.organizations.name })}
+                        aria-label={`Renomear ${m.organizations.name}`}
+                        className="absolute right-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground hover:bg-background hover:text-foreground"
+                      >
+                        <Pencil className="size-4" aria-hidden />
+                      </button>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
             <p className="mt-3 text-xs text-muted-foreground">
               Cada empresa tem produtos, estoque, pedidos, clientes e equipe totalmente separados.
