@@ -4,11 +4,12 @@ import { cn } from '@/lib/utils'
 import { useUi } from '@/lib/theme'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { Logo } from './Logo'
+import { OrgSwitcher } from './OrgSwitcher'
 import { SIDEBAR } from './nav'
 
 export function Sidebar() {
   const { sidebarCollapsed: collapsed, toggleSidebar } = useUi()
-  const { org, user, signOut } = useAuth()
+  const { user, signOut } = useAuth()
   return (
     <aside
       className={cn(
@@ -19,11 +20,7 @@ export function Sidebar() {
       <div className={cn('flex h-16 items-center px-4', collapsed && 'justify-center px-0')}>
         <Logo compact={collapsed} className="text-sidebar-foreground" />
       </div>
-      {!collapsed && org && (
-        <p className="mx-4 mb-2 truncate rounded-lg bg-sidebar-border/60 px-3 py-2 text-xs font-semibold text-sidebar-muted">
-          {org.name}
-        </p>
-      )}
+      <OrgSwitcher collapsed={collapsed} />
       <nav aria-label="Navegação principal" className="flex-1 space-y-1 px-3 py-2">
         {SIDEBAR.map((it) => (
           <NavLink

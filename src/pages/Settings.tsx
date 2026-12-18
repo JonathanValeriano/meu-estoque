@@ -3,6 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Copy, Download, Share, Trash2 } from 'lucide-react'
 import { useAuth, useOrg } from '@/features/auth/AuthProvider'
+import { useNewOrg } from '@/lib/drawer'
+import { useSwitchOrg } from '@/components/layout/OrgSwitcher'
 import { useCategories, useInvites, useMembers, useProfiles, useUnits } from '@/lib/queries'
 import { ROLE_LABEL } from '@/lib/business'
 import { explainError } from '@/lib/errors'
@@ -30,7 +32,9 @@ const HUES: [string, number][] = [
 
 export default function Settings() {
   const { orgId, org, isAdmin, role, user } = useOrg()
-  const { refresh, signOut } = useAuth()
+  const { refresh, signOut, memberships } = useAuth()
+  const switchOrg = useSwitchOrg()
+  const openNewOrg = useNewOrg((n) => n.set)
   const qc = useQueryClient()
   const ui = useUi()
   const inst = useInstall()
@@ -152,6 +156,41 @@ export default function Settings() {
     <>
       <PageHeader title="Configurações" subtitle={`Seu papel: ${ROLE_LABEL[role]}`} />
       <div className="grid gap-4 pb-32 lg:grid-cols-2">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Minhas empresas</CardTitle>
+            <Button size="sm" onClick={() => openNewOrg(true)}>
+              + Nova empresa
+            </Button>
+          </CardHeader>
+          <CardContent>
+            <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {memberships.map((m) => (
+                <li key={m.org_id}>
+                  <button
+                    onClick={() => switchOrg(m.org_id)}
+                    aria-current={m.org_id === orgId}
+                    className={`flex w-full items-center gap-3 rounded-lg border p-3 text-left ${m.org_id === orgId ? 'border-primary bg-muted' : 'hover:bg-muted'}`}
+                  >
+                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary font-extrabold text-primary-foreground dark:bg-accent dark:text-accent-foreground">
+                      {m.organizations.name.slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">{m.organizations.name}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {ROLE_LABEL[m.role]}
+                        {m.org_id === orgId && ' · em uso'}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Cada empresa tem produtos, estoque, pedidos, clientes e equipe totalmente separados.
+            </p>
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader>
             <CardTitle>Organização</CardTitle>

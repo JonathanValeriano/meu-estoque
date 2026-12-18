@@ -6,19 +6,22 @@ import { Moon, Plus, Search, Sun, X } from 'lucide-react'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useRealtime } from '@/lib/sync'
 import { resolveMode, useUi } from '@/lib/theme'
-import { useDrawer } from '@/lib/drawer'
+import { useDrawer, useNewOrg } from '@/lib/drawer'
 import { useScrolledDown } from '@/hooks/use-scroll-dir'
 import { useSwipeGestures } from '@/hooks/use-gestures'
 import { Button } from '@/components/ui/button'
 import { BottomNav } from './BottomNav'
 import { CommandPalette } from './CommandPalette'
 import { Logo } from './Logo'
+import { NewOrgSheet, useSwitchOrg } from './OrgSwitcher'
 import { SECONDARY, SIDEBAR, TABS, isTabRoot, tabIndexFor } from './nav'
 import { OfflineBanner, SyncIndicator } from './SyncIndicator'
 import { Sidebar } from './Sidebar'
 
 export function AppShell() {
-  const { org, signOut } = useAuth()
+  const { org, memberships, signOut } = useAuth()
+  const switchOrg = useSwitchOrg()
+  const openNewOrg = useNewOrg((n) => n.set)
   const { pathname } = useLocation()
   const nav = useNavigate()
   const { mode, setMode } = useUi()
@@ -149,7 +152,34 @@ export function AppShell() {
                   <X className="size-5" />
                 </Dialog.Close>
               </div>
-              {org && <p className="mb-3 truncate text-xs font-semibold text-sidebar-muted">{org.name}</p>}
+              <div className="mb-3 space-y-1">
+                <p className="text-xs font-semibold uppercase tracking-wide text-sidebar-muted">Empresa</p>
+                {memberships.map((m) => (
+                  <button
+                    key={m.org_id}
+                    onClick={() => {
+                      switchOrg(m.org_id)
+                      drawer.set(false)
+                    }}
+                    aria-current={m.org_id === org?.id}
+                    className={`flex h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm font-semibold ${m.org_id === org?.id ? 'bg-sidebar-border' : 'active:bg-sidebar-border'}`}
+                  >
+                    <span className="grid size-6 shrink-0 place-items-center rounded-md bg-accent text-xs font-extrabold text-accent-foreground">
+                      {m.organizations.name.slice(0, 1).toUpperCase()}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate">{m.organizations.name}</span>
+                  </button>
+                ))}
+                <button
+                  onClick={() => {
+                    drawer.set(false)
+                    openNewOrg(true)
+                  }}
+                  className="flex h-11 w-full items-center gap-2 rounded-xl px-3 text-sm font-semibold text-sidebar-muted active:bg-sidebar-border"
+                >
+                  + Nova empresa
+                </button>
+              </div>
               <nav className="flex-1 space-y-1">
                 {[
                   ...SIDEBAR.filter(
@@ -186,6 +216,7 @@ export function AppShell() {
         </Dialog.Portal>
       </Dialog.Root>
 
+      <NewOrgSheet />
       <CommandPalette open={cmd} onOpenChange={setCmd} />
     </div>
   )

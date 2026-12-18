@@ -18,6 +18,8 @@ interface AuthCtx {
   isAdmin: boolean
   setOrgId: (id: string) => void
   refresh: () => Promise<void>
+  /** cria uma nova empresa (organização), já com você como dono, e passa a usá-la */
+  createOrg: (name: string) => Promise<void>
   signOut: () => Promise<void>
 }
 
@@ -85,6 +87,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setOrgIdState(id)
       },
       refresh: () => loadMemberships(session?.user.id),
+      createOrg: async (name) => {
+        const { data, error } = await supabase.rpc('create_organization', { p_name: name })
+        if (error) throw error
+        localStorage.setItem(ORG_KEY, data as string)
+        setOrgIdState(data as string)
+        await loadMemberships(session?.user.id)
+      },
       signOut: async () => {
         await supabase.auth.signOut()
       },
